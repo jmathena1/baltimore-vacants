@@ -27,7 +27,7 @@ def _():
     import marimo as mo
     import polars as pl
 
-    data_path = mo.notebook_location() / "public"
+    data_path = mo.notebook_location() / "data"
     vacant_building_notices_df = pl.read_csv(str(data_path / "vacant_building_notices.csv"))
     real_property_data_df = pl.read_csv(
         str(data_path / "real_property_data.csv"),
@@ -166,6 +166,7 @@ def _(blklotcount, bmore_vacant_owners, pl, vacant_houses_with_owners_df):
     summary_stats = pl.DataFrame([{
         "total_bmore_vacants": len(blklotcount),
         "bmore_vacant_owners": bmore_vacant_owners_count,
+        "non_bmore_vacant_owners": non_bmore_vacant_owners_count,
         "local_ownership_rate": local_ownership_rate
     }])
     summary_stats.write_parquet("public/summary_stats.parquet")

@@ -69,7 +69,26 @@ def _(bmore_vacant_owners, local_ownership_rate, mo):
 
 
 @app.cell
-def _():
+def _(bmore_vacant_owners, mo, non_bmore_vacant_owners):
+    import plotly.graph_objects as go
+
+    labels = ['Baltimore Owners', 'Non-Baltimore Owners']
+    values = [bmore_vacant_owners, non_bmore_vacant_owners]
+    custom_colors = ['#241773', '#DF4601']
+
+    # gets around Pandas requirement when using plotly.express
+    fig = go.Figure(data=[go.Pie(
+        labels=labels, 
+        values=values,
+        textinfo='percent+label', # Adds the percentages and labels to the slices
+        marker=dict(colors=custom_colors) 
+    )])
+
+    fig.update_traces(textinfo='percent+label')
+    fig.update_layout(margin=dict(t=50, b=0, l=0, r=0), showlegend=False)
+
+    mo.ui.plotly(fig)
+
     return
 
 
@@ -120,8 +139,15 @@ def _():
 
     total_bmore_vacants = summary_stats["total_bmore_vacants"].item()
     bmore_vacant_owners = summary_stats["bmore_vacant_owners"].item()
+    non_bmore_vacant_owners = summary_stats["non_bmore_vacant_owners"].item()
     local_ownership_rate = summary_stats["local_ownership_rate"].item()
-    return bmore_vacant_owners, local_ownership_rate, mo, total_bmore_vacants
+    return (
+        bmore_vacant_owners,
+        local_ownership_rate,
+        mo,
+        non_bmore_vacant_owners,
+        total_bmore_vacants,
+    )
 
 
 if __name__ == "__main__":
