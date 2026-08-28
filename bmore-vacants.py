@@ -11,30 +11,14 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    There are about 12,500 vacant homes in Baltimore City, according to the Mayor's office. 
+def _(mo, total_bmore_vacants):
+    mo.md(f"""
+    There are about {total_bmore_vacants:,} vacant homes in Baltimore City, according to the Mayor's office. 
 
     City, state, and federal entities own about 1,000 of those houses. 
 
     So who owns the rest? 
     """).callout(kind='neutral')
-    return
-
-
-@app.cell
-def _(mo, vacant_houses_with_owners_df):
-    blklotcount_df = mo.sql(
-        f"""
-        select
-        v."BLOCKLOT",
-        count(v."BLOCKLOT") as real_property_count
-        from vacant_houses_with_owners_df as v
-        group by v."BLOCKLOT"
-        order by real_property_count desc
-        """,
-        output=False
-    )
     return
 
 
@@ -58,95 +42,6 @@ def _(mo):
     return
 
 
-@app.cell
-def _(mo, vacant_houses_with_owners_df):
-    bmore_vacant_owners = mo.sql(
-        f"""
-        select 
-            v."NoticeNum",
-            v."MAILTOADD",
-            substr(v."MAILTOADD", -5) as mailingZip,
-            regexp_matches(v."MAILTOADD", 'P.*\\s*O.*\\s*BOX') as poBox
-        from vacant_houses_with_owners_df as v
-        where
-            poBox = false
-            and mailingZip in (
-            '21201',
-            '21202',
-            '21203',
-            '21204',
-            '21205',
-            '21206',
-            '21207',
-            '21208',
-            '21209',
-            '21210',
-            '21211',
-            '21212',
-            '21213',
-            '21214',
-            '21215',
-            '21216',
-            '21217',
-            '21218',
-            '21219',
-            '21220',
-            '21221',
-            '21222',
-            '21223',
-            '21224',
-            '21225',
-            '21226',
-            '21227',
-            '21228',
-            '21229',
-            '21230',
-            '21231',
-            '21233',
-            '21234',
-            '21235',
-            '21236',
-            '21237',
-            '21239',
-            '21240',
-            '21241',
-            '21244',
-            '21250',
-            '21251',
-            '21252',
-            '21263',
-            '21264',
-            '21270',
-            '21273',
-            '21275',
-            '21278',
-            '21279',
-            '21281',
-            '21282',
-            '21284',
-            '21285',
-            '21286',
-            '21287',
-            '21289',
-            '21290',
-            '21297',
-            '21298'
-            )
-        """,
-        output=False
-    )
-    return (bmore_vacant_owners,)
-
-
-@app.cell
-def _(bmore_vacant_owners, vacant_houses_with_owners_df):
-    total_vacant_owners_count = vacant_houses_with_owners_df.shape[0]
-    bmore_vacant_owners_count = bmore_vacant_owners.shape[0]
-    non_bmore_vacant_owners_count = total_vacant_owners_count - bmore_vacant_owners_count
-    local_ownership_rate = round((bmore_vacant_owners_count / total_vacant_owners_count) * 100, 2)
-    return bmore_vacant_owners_count, local_ownership_rate
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(
@@ -164,12 +59,17 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(bmore_vacant_owners_count, local_ownership_rate, mo):
+def _(bmore_vacant_owners, local_ownership_rate, mo):
     mo.md(f"""
-    **So by my count, {bmore_vacant_owners_count} vacant houses in Baltimore are owned by an entity with a mailing address nearby.**
+    **So by my count, {bmore_vacant_owners:,} vacant houses in Baltimore are owned by an entity with a mailing address nearby.**
 
     **That's {local_ownership_rate}% of vacant houses citywide.**
     """).callout(kind='info')
+    return
+
+
+@app.cell
+def _():
     return
 
 
@@ -214,11 +114,14 @@ def _():
     import polars as pl
 
     data_path = mo.notebook_location() / "public"
-    vacant_houses_with_owners_df = pl.read_csv(
-        str(data_path / "vacant_houses_with_owners.csv"),
-        truncate_ragged_lines=True
+    summary_stats = pl.read_parquet(
+        str(data_path / "summary_stats.parquet")
     )
-    return mo, vacant_houses_with_owners_df
+
+    total_bmore_vacants = summary_stats["total_bmore_vacants"].item()
+    bmore_vacant_owners = summary_stats["bmore_vacant_owners"].item()
+    local_ownership_rate = summary_stats["local_ownership_rate"].item()
+    return bmore_vacant_owners, local_ownership_rate, mo, total_bmore_vacants
 
 
 if __name__ == "__main__":
