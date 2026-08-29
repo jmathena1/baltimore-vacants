@@ -1,24 +1,24 @@
 import marimo
 
-__generated_with = "0.14.6"
+__generated_with = "0.24.0"
 app = marimo.App(width="medium")
 
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-    Here we're gonna combine the vacant houses data set with real property so we don't have to do it on deploy. 
+    mo.md(r"""
+    Here we're gonna combine the vacant houses data set with real property so we don't have to do it on deploy.
 
     Too much memory!
-    """
-    )
+    """)
     return
 
 
 @app.cell
 def _(mo):
-    mo.md(r"""### Step 1: read the CSV data""")
+    mo.md(r"""
+    ### Step 1: read the CSV data
+    """)
     return
 
 
@@ -28,6 +28,7 @@ def _():
     import polars as pl
 
     data_path = mo.notebook_location() / "data"
+
     vacant_building_notices_df = pl.read_csv(str(data_path / "vacant_building_notices.csv"))
     real_property_data_df = pl.read_csv(
         str(data_path / "real_property_data.csv"),
@@ -39,12 +40,15 @@ def _():
         how="left"
     )
     vacant_houses_with_owners_df.write_csv(str(data_path / "vacant_houses_with_owners.csv"))
+    vacant_houses_with_owners_df.head(50).write_csv(str(data_path / "vacant_houses_with_owners_sample.csv"))
     return mo, pl, vacant_houses_with_owners_df
 
 
 @app.cell
 def _(mo):
-    mo.md(r"""### Step 2: Get a count of vacants""")
+    mo.md(r"""
+    ### Step 2: Get a count of vacants
+    """)
     return
 
 
@@ -66,7 +70,9 @@ def _(mo, vacant_houses_with_owners_df):
 
 @app.cell
 def _(mo):
-    mo.md(r"""### Step 3: Filter list to owners w/ Baltimore mailing addresses""")
+    mo.md(r"""
+    ### Step 3: Filter list to owners w/ Baltimore mailing addresses
+    """)
     return
 
 
@@ -152,7 +158,9 @@ def _(mo, vacant_houses_with_owners_df):
 
 @app.cell
 def _(mo):
-    mo.md(r"""### Step 4: Write summary stats to Parquet file""")
+    mo.md(r"""
+    ### Step 4: Write summary stats to Parquet file
+    """)
     return
 
 
